@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>α vs. ω — Schieberegler-Demo</title>
+<style>
+  :root{
+    --blue:#0070C0; --blue-d:#005a9c; --green:#1a8f7a; --green-d:#0f6f5e;
+    --red:#E4032D; --ink:#1c2733; --muted:#5b6b7a; --line:#e2e8ef; --bg:#f5f8fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",-apple-system,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.45;
+    padding:28px 18px; display:flex; justify-content:center;
+  }
+  .wrap{width:100%;max-width:880px}
+  h1{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+  h1 .a{color:var(--blue)} h1 .o{color:var(--green)}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+        box-shadow:0 1px 2px rgba(20,40,60,.04),0 8px 24px rgba(20,40,60,.05)}
+  .sliders{display:grid;gap:16px;margin-bottom:6px}
+  .srow{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:14px}
+  .srow label{font-weight:700;font-size:15px}
+  .srow .lam{font-variant-numeric:tabular-nums;font-weight:800;font-size:17px;text-align:right;color:var(--blue)}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:7px;border-radius:6px;
+    background:linear-gradient(90deg,var(--blue) 0%,var(--blue) var(--p,50%),#dde6ee var(--p,50%),#dde6ee 100%);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:#fff;border:3px solid var(--blue);cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .08s}
+  input[type=range]::-webkit-slider-thumb:active{transform:scale(1.15)}
+  input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--blue);cursor:pointer}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+  .presets button{font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1px solid var(--line);
+    background:#fff;color:var(--ink);padding:8px 13px;border-radius:999px;transition:.15s}
+  .presets button:hover{border-color:var(--blue);color:var(--blue);background:#f0f7fd}
+  .viz{margin-top:24px}
+  .axis{position:relative;height:26px;margin:0 6px 4px}
+  .axis .tick{position:absolute;top:0;transform:translateX(-50%);font-size:11px;color:var(--muted)}
+  .axis .tick::before{content:"";position:absolute;top:16px;left:50%;width:1px;height:8px;background:var(--line)}
+  .bar{position:relative;height:46px;margin:0 6px 14px;background:#eef3f8;border-radius:9px;overflow:hidden}
+  .bar .fill{position:absolute;left:0;top:0;height:100%;border-radius:9px;transition:width .25s cubic-bezier(.4,1.2,.5,1)}
+  .bar.alpha .fill{background:linear-gradient(90deg,var(--blue-d),var(--blue))}
+  .bar.omega .fill{background:linear-gradient(90deg,var(--green-d),var(--green))}
+  .bar .tag{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#fff;font-weight:800;font-size:15px;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .bar .val{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#fff;font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .verdict{margin-top:14px;padding:16px 18px;border-radius:11px;border-left:5px solid var(--green);
+    background:#f0f9f6;font-size:15.5px;transition:.2s}
+  .verdict b{font-weight:800}
+  .verdict .gap{font-variant-numeric:tabular-nums}
+  .formula{margin-top:16px;font-size:13px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+  .foot{margin-top:14px;font-size:12.5px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Wann sind <span class="a">α</span> und <span class="o">ω</span> gleich?</h1>
+  <p class="sub">Zieh an den Faktorladungen der drei Sprung-Tests und beobachte, wie sich Cronbachs α und McDonalds ω verhalten.</p>
+
+  <div class="card">
+    <div class="sliders" id="sliders"></div>
+
+    <div class="presets">
+      <button data-p="0.90,0.90,0.90">Alle gleich gut</button>
+      <button data-p="0.90,0.90,0.40">Seilsprung schwach</button>
+      <button data-p="0.90,0.60,0.30">Stark ungleich</button>
+      <button data-p="0.50,0.50,0.50">Alle gleich, mittel</button>
+    </div>
+
+    <div class="viz">
+      <div class="axis" id="axis"></div>
+      <div class="bar alpha"><span class="tag">α &nbsp;Cronbach</span><span class="val" id="aVal">–</span><div class="fill" id="aFill"></div></div>
+      <div class="bar omega"><span class="tag">ω &nbsp;McDonald</span><span class="val" id="oVal">–</span><div class="fill" id="oFill"></div></div>
+
+      <div class="verdict" id="verdict"></div>
+      <div class="formula" id="formula"></div>
+    </div>
+  </div>
+  <p class="foot">λ = standardisierte Ladung (Korrelation Test–Faktor)&nbsp;·&nbsp;θ = 1 − λ²&nbsp;·&nbsp;ω = (Σλ)² / [(Σλ)² + Σθ]</p>
+</div>
+
+<script>
+const tests=[["Hochsprung",0.90],["Weitsprung",0.90],["Seilsprung",0.40]];
+const sliders=document.getElementById("sliders");
+const state=tests.map(t=>t[1]);
+
+tests.forEach((t,i)=>{
+  const row=document.createElement("div");row.className="srow";
+  row.innerHTML=`<label>${t[0]}</label>
+    <input type="range" min="0.05" max="0.98" step="0.01" value="${t[1]}" data-i="${i}">
+    <span class="lam" id="lam${i}">${t[1].toFixed(2)}</span>`;
+  sliders.appendChild(row);
+});
+
+// Achse 0..1
+const axis=document.getElementById("axis");
+[0,0.2,0.4,0.6,0.8,1].forEach(v=>{
+  const t=document.createElement("span");t.className="tick";t.style.left=(v*100)+"%";t.textContent=v.toFixed(1);
+  axis.appendChild(t);
+});
+
+function calc(l){
+  const k=l.length;
+  const theta=l.map(x=>1-x*x);
+  const sumL=l.reduce((a,b)=>a+b,0);
+  const omega=sumL*sumL/(sumL*sumL+theta.reduce((a,b)=>a+b,0));
+  let cov=0; for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)cov+=l[i]*l[j];
+  const ssum=k+2*cov;                 // standardisiert: Var je Item = 1
+  const alpha=(k/(k-1))*(1-k/ssum);
+  return {alpha,omega};
+}
+
+function render(){
+  state.forEach((v,i)=>{
+    document.getElementById("lam"+i).textContent=v.toFixed(2);
+    const s=document.querySelector(`input[data-i="${i}"]`);
+    s.style.setProperty("--p",((v-0.05)/(0.98-0.05)*100)+"%");
+  });
+  const {alpha,omega}=calc(state);
+  const aC=Math.max(0,alpha), oC=Math.max(0,omega);
+  document.getElementById("aFill").style.width=(aC*100)+"%";
+  document.getElementById("oFill").style.width=(oC*100)+"%";
+  document.getElementById("aVal").textContent=alpha.toFixed(2).replace(".",",");
+  document.getElementById("oVal").textContent=omega.toFixed(2).replace(".",",");
+
+  const gap=omega-alpha;
+  const v=document.getElementById("verdict");
+  const spread=Math.max(...state)-Math.min(...state);
+  let msg,col;
+  if(spread<0.02){
+    col="var(--blue)";
+    msg=`<b>α = ω.</b> Alle Ladungen sind gleich → die Annahme der τ-Äquivalenz ist erfüllt, beide Maße stimmen exakt überein.`;
+  }else if(gap<0.015){
+    col="var(--green)";
+    msg=`<b>α ≈ ω.</b> Die Ladungen sind ähnlich → der Unterschied ist verschwindend klein (<span class="gap">Δ = ${gap.toFixed(3).replace(".",",")}</span>). Bei guten, gleichmäßigen Items reicht α.`;
+  }else{
+    col="var(--red)";
+    msg=`<b>ω &gt; α.</b> Die Ladungen sind ungleich → α unterschätzt die Reliabilität um <span class="gap">Δ = ${gap.toFixed(3).replace(".",",")}</span>. ω rechnet jedem Test sein echtes Gewicht zu.`;
+  }
+  v.style.borderColor=col; v.style.background = col==="var(--red)"?"#fdf0f1":(col==="var(--blue)"?"#eef6fc":"#f0f9f6");
+  v.innerHTML=msg;
+
+  const sumL=state.reduce((a,b)=>a+b,0);
+  const sumTh=state.map(x=>1-x*x).reduce((a,b)=>a+b,0);
+  document.getElementById("formula").innerHTML=
+    `Σλ = ${sumL.toFixed(2)} &nbsp;·&nbsp; (Σλ)² = ${(sumL*sumL).toFixed(2)} &nbsp;·&nbsp; Σθ = ${sumTh.toFixed(2)} &nbsp;→&nbsp; ω = ${(sumL*sumL).toFixed(2)} / ${(sumL*sumL+sumTh).toFixed(2)}`;
+}
+
+sliders.addEventListener("input",e=>{
+  const i=+e.target.dataset.i; state[i]=+e.target.value; render();
+});
+document.querySelectorAll(".presets button").forEach(b=>{
+  b.addEventListener("click",()=>{
+    b.dataset.p.split(",").forEach((v,i)=>{state[i]=+v;document.querySelector(`input[data-i="${i}"]`).value=v;});
+    render();
+  });
+});
+render();
+</script>
+</body>
+</html>

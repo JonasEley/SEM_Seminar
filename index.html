@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEM Seminar: Reliabilität (α vs. ω)</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #ecf0f1;
+        }
+        
+        /* Das Design der linken Seitenleiste */
+        #sidebar {
+            width: 260px;
+            background-color: #2c3e50; /* Dunkles, professionelles Blau/Grau */
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 10;
+        }
+
+        #sidebar h2 {
+            text-align: center;
+            font-size: 1.3rem;
+            margin: 30px 15px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #34495e;
+            line-height: 1.4;
+        }
+
+        /* Das Design der Buttons */
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #bdc3c7;
+            padding: 18px 25px;
+            text-align: left;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border-left: 5px solid transparent;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background-color: #34495e;
+            color: white;
+        }
+
+        /* Das Design, wenn ein Button aktiv (ausgewählt) ist */
+        .nav-btn.active {
+            background-color: #34495e;
+            color: white;
+            border-left: 5px solid #3498db; /* Helles Blau als Markierung */
+            font-weight: bold;
+        }
+
+        /* Der rechte Inhaltsbereich */
+        #content {
+            flex: 1;
+            height: 100%;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar">
+        <h2>SEM Seminar<br><span style="font-size: 0.9rem; font-weight: normal; color: #95a5a6;">Thema 02 - Reliabilität</span></h2>
+        
+        <button class="nav-btn active" onclick="loadPage('alpha_omega_slider.html', this)">📊 Teil 1 - Präsentation</button>
+        <button class="nav-btn" onclick="loadPage('02-Seminar.html', this)">💻 Teil 2 - R-Code</button>
+    </div>
+
+    <div id="content">
+        <iframe id="main-frame" src="alpha_omega_slider.html"></iframe>
+    </div>
+
+    <script>
+        function loadPage(page, btn) {
+            // Ändert die Quelle des iframes auf die gewählte HTML-Datei
+            document.getElementById('main-frame').src = page;
+            
+            // Setzt alle Buttons zurück
+            let buttons = document.getElementsByClassName('nav-btn');
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove('active');
+            }
+            
+            // Markiert den geklickten Button als aktiv
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
